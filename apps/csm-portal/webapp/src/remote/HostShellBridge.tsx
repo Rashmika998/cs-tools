@@ -29,6 +29,7 @@ import PreferencesDialog from "@components/header/PreferencesDialog";
 import FeaturePreviewDialog from "@components/header/FeaturePreviewDialog";
 import RecentViewsButton from "@features/csm-recent/components/RecentViewsButton";
 import { currentPageEntry } from "@features/csm-recent/currentPageEntry";
+import { identifierOf } from "./pageTitle";
 import { useRecentViews, type RecentView } from "@features/csm-recent/hooks/useRecentViews";
 import { caseIdLabel } from "@features/csm-cases/utils/caseIdentity";
 import {
@@ -99,9 +100,11 @@ function LocationBridge({ shell }: { shell: HostShell }): null {
   const location = useLocation();
   const recents = useRecentViews();
   const href = location.pathname + location.search;
-  // A recorded entry carries the richer title (a case's subject); any other
-  // page is named from the menu, as "Pin this page" does on its own.
-  const title = recents.find((e) => e.href === href)?.title ?? currentPageEntry(location.pathname, location.search).title;
+  // The host stores this title in its own pins, so it gets the identifier of a
+  // recorded entry ("CS0451997 / WSO2-123" from "CS0451997 / WSO2-123 · <subject>")
+  // and never its subject or customer; anything else is named from the menu.
+  const pageName = currentPageEntry(location.pathname, location.search).title;
+  const title = identifierOf(recents.find((e) => e.href === href)?.title) ?? pageName;
   // Also on mount: a page reached while this bridge was still loading, or
   // between a remount, would otherwise never be reported. Reporting a page the
   // host is already on is harmless; it reads the same address and stays put.
